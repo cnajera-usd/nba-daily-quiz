@@ -28,7 +28,7 @@ const COLUMNS = [
     label: 'Average',
     short: 'Avg',
     leaderLabel: 'Highest average',
-    caption: `Ranked by average score · minimum ${MIN_GAMES} games`,
+    caption: 'Ranked by average score',
     format: v => Number(v).toFixed(1),
   },
   {
@@ -128,10 +128,16 @@ export default function Leaderboard() {
         <h1 className={styles.title}>Top Players</h1>
       </div>
 
+      {!loading && myUsername && !me && (
+        <p className={styles.notice}>
+          Play {MIN_GAMES} quizzes to appear on the leaderboard.
+        </p>
+      )}
+
       {loading ? (
         <p className={styles.message}>Loading…</p>
       ) : sorted.length === 0 ? (
-        <p className={styles.message}>No one is on the board yet.</p>
+        <p className={styles.message}>No one has played {MIN_GAMES} quizzes yet.</p>
       ) : (
         <>
           <div className={styles.segmented} role="group" aria-label="Rank leaderboard by">
@@ -148,7 +154,7 @@ export default function Leaderboard() {
             ))}
           </div>
 
-          <p className={styles.caption}>{active.caption}</p>
+          <p className={styles.caption}>{active.caption} · minimum {MIN_GAMES} games</p>
 
           <div className={styles.leader}>
             <div className={styles.leaderLabel}>🏆 {active.leaderLabel}</div>

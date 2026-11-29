@@ -276,3 +276,9 @@
   letter-spacing: 0.08em;
   white-space: nowrap;
 }
+
+.backSlot {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+}

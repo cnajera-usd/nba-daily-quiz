@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getTodayPacific } from '../utils/pacificDate'
-import { useStreak } from '@/hooks/useStreak'
-import { saveAttempt } from '../lib/attempts'
+import { saveAttempt, fetchMyAttempts } from '../lib/attempts'
+import { computeStats } from '../lib/stats'
 import { getQuizNumber } from '@/utils/dailySeed'
+import BackButton from '../components/BackButton'
 import HeaderButtons from '../components/HeaderButtons'
 import ReviewList from '@/components/ReviewList'
 import styles from './Results.module.css'
@@ -55,7 +56,7 @@ function getNextQuizCountdown() {
 
 export default function Results() {
   const navigate = useNavigate()
-  const { streak, recordResult } = useStreak()
+ const [streak, setStreak] = useState(0)
   const [timeLeft, setTimeLeft] = useState(getNextQuizCountdown)
 
   useEffect(() => {
@@ -78,11 +79,20 @@ export default function Results() {
   const score = answers.filter(a => a.correct).length
 
   useEffect(() => {
-    if (saved && saved.dateKey === todayKey && saved.status === 'finished') {
-      recordResult(score)
-      saveAttempt(todayKey, score, questions, answers)
-    }
-  }, [])
+  if (!(saved && saved.dateKey === todayKey && saved.status === 'finished')) return
+  let cancelled = false
+
+  async function saveAndLoadStats() {
+    await saveAttempt(todayKey, score, questions, answers)
+    const attempts = await fetchMyAttempts()
+    if (!cancelled) setStreak(computeStats(attempts).streak)
+  }
+
+  saveAndLoadStats()
+  return () => {
+    cancelled = true
+  }
+}, [])
 
   if (!saved || saved.status !== 'finished') return null
 
@@ -102,6 +112,9 @@ export default function Results() {
     <div className={styles.shell}>
       {/* Header */}
       <div className={styles.header}>
+        <div className={styles.backSlot}>
+        <BackButton />
+      </div>
         <div className={styles.toggleSlot}>
           <HeaderButtons />
         </div>

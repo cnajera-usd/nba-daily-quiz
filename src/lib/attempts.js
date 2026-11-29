@@ -18,14 +18,16 @@ export async function saveAttempt (quizDate, score, questions, answers) {
         correct: a.correct
     }))
 
-    const { error } = await supabase.from('attempts').insert({
+    const { error } = await supabase.from('attempts').upsert({
         user_id: user.id,
         quiz_date: quizDate,
         score: score,
         answers: attemptAnswers
 
-    })
-    if (error && error.code !== '23505') {
+    }, 
+        {onConflict: 'user_id, quiz_date', ignoreDuplicates: true }
+    )
+    if (error) {
         console.error('Failed to save attempt:', error.message)
     }
 }
