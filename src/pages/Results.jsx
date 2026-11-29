@@ -39,7 +39,7 @@ function jumpToQuestion(i) {
 
 function buildShareText(answers, score, quizNum) {
   const grid = answers.map(a => a.correct ? '🟠' : '⬛').join('')
-  return `Starting 10 #${quizNum}\n${score}/10\n\n${grid}\n\nstartingten.app`
+  return `Starting 10 #${quizNum}\n${score}/10\n\n${grid}\n\nhttps://startingten.app`
 }
 
 function getNextQuizCountdown() {
@@ -131,7 +131,7 @@ export default function Results() {
         </div>
         <div className={styles.actions}>
         <button className={styles.shareBtn} onClick={handleShare}>
-          Share Result ↗
+          Share Result
         </button>
         <JoinLeaderboard />
       </div>
