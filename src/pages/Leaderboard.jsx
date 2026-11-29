@@ -1,12 +1,15 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { fetchLeaderboard } from '@/lib/leaderboard'
+import { getMyProfile } from '@/lib/profiles'
 import HeaderButtons from '../components/HeaderButtons'
 import styles from './Leaderboard.module.css'
 
 const USE_MOCK = false
 
 const MIN_GAMES = 5
+const TOP_N = 100
+const PIN_AFTER = 10
 
 const MOCK_ROWS = [
   { username: 'hoopsfan23', average_score: 8.4, games_played: 31, best_streak: 14 },
@@ -53,6 +56,7 @@ export default function Leaderboard() {
   const [rows, setRows] = useState([])
   const [loading, setLoading] = useState(true)
   const [sortKey, setSortKey] = useState('average_score')
+  const [myUsername, setMyUsername] = useState(null)
 
   useEffect(() => {
     if (USE_MOCK) {
@@ -66,6 +70,15 @@ export default function Leaderboard() {
         setRows(data)
         setLoading(false)
       }
+    })
+    return () => { cancelled = true }
+  }, [])
+
+  // Who is the signed-in player? (null if they haven't picked a username)
+  useEffect(() => {
+    let cancelled = false
+    getMyProfile().then(profile => {
+      if (!cancelled) setMyUsername(profile?.username ?? null)
     })
     return () => { cancelled = true }
   }, [])
@@ -86,6 +99,13 @@ export default function Leaderboard() {
         Number(b.games_played) - Number(a.games_played)
     )
   }, [rows, active])
+
+  // Where does the signed-in player sit in the current ranking? (-1 = not on the board)
+  const myIndex = useMemo(() => {
+    if (!myUsername) return -1
+    return sorted.findIndex(r => r.username.toLowerCase() === myUsername.toLowerCase())
+  }, [sorted, myUsername])
+  const me = myIndex >= 0 ? sorted[myIndex] : null
 
   return (
     <div className={styles.shell}>
@@ -136,9 +156,28 @@ export default function Leaderboard() {
             <div className={styles.leaderValue}>{active.format(sorted[0][active.key])}</div>
           </div>
 
+          {me && myIndex >= PIN_AFTER &&(
+            <>
+              <div className={styles.youLabel}>Your rank</div>
+              <ol className={`${styles.list} ${styles.youList}`}>
+                <li className={`${styles.row} ${styles.rowMe}`}>
+                  <div className={styles.rank}>{myIndex + 1}</div>
+                  <div className={styles.who}>
+                    <div className={styles.name}>{me.username}</div>
+                    <div className={styles.sub}>of {sorted.length} players</div>
+                  </div>
+                  <div className={styles.value}>{active.format(me[active.key])}</div>
+                </li>
+              </ol>
+            </>
+          )}
+
           <ol className={styles.list}>
-            {sorted.map((row, i) => (
-              <li key={row.username} className={`${styles.row} ${i < 3 ? styles.rowTop : ''}`}>
+            {sorted.slice(0, TOP_N).map((row, i) => (
+              <li
+                key={row.username}
+                className={`${styles.row} ${i < 3 ? styles.rowTop : ''} ${i === myIndex ? styles.rowMe : ''}`}
+              >
                 <div className={styles.rank}>{i < 3 ? MEDALS[i] : i + 1}</div>
                 <div className={styles.who}>
                   <div className={styles.name}>{row.username}</div>
@@ -153,6 +192,10 @@ export default function Leaderboard() {
               </li>
             ))}
           </ol>
+
+          {sorted.length > TOP_N && (
+            <p className={styles.caption}>Showing the top {TOP_N} of {sorted.length} players</p>
+          )}
         </>
       )}
     </div>

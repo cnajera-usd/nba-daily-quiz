@@ -184,3 +184,21 @@
   outline: 2px solid var(--accent, #ff8a1f);
   outline-offset: 2px;
 }
+
+.youLabel {
+  margin: 18px 0 8px;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--text-3);
+}
+
+.rowMe {
+  border: var(--bw) solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.youList {
+  margin-bottom: 18px;
+}
