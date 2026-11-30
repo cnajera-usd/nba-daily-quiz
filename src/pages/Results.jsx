@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getTodayPacific } from '../utils/pacificDate'
-import { useStreak } from '@/hooks/useStreak'
+import { saveAttempt, fetchMyAttempts } from '../lib/attempts'
+import { computeStats } from '../lib/stats'
 import { getQuizNumber } from '@/utils/dailySeed'
+import BackButton from '../components/BackButton'
 import HeaderButtons from '../components/HeaderButtons'
 import ReviewList from '@/components/ReviewList'
 import styles from './Results.module.css'
+import JoinLeaderboard from '@/components/JoinLeaderboard'
 
 function getSavedState() {
   try { return JSON.parse(localStorage.getItem('nba-quiz-state')) } catch { return null }
@@ -36,7 +39,7 @@ function jumpToQuestion(i) {
 
 function buildShareText(answers, score, quizNum) {
   const grid = answers.map(a => a.correct ? '🟠' : '⬛').join('')
-  return `Starting 10 #${quizNum}\n${score}/10\n\n${grid}\n\nstartingten.app`
+  return `Starting 10 #${quizNum}\n${score}/10\n\n${grid}\n\nhttps://startingten.app`
 }
 
 function getNextQuizCountdown() {
@@ -53,7 +56,7 @@ function getNextQuizCountdown() {
 
 export default function Results() {
   const navigate = useNavigate()
-  const { streak, recordResult } = useStreak()
+ const [streak, setStreak] = useState(0)
   const [timeLeft, setTimeLeft] = useState(getNextQuizCountdown)
 
   useEffect(() => {
@@ -76,10 +79,20 @@ export default function Results() {
   const score = answers.filter(a => a.correct).length
 
   useEffect(() => {
-    if (saved && saved.dateKey === todayKey && saved.status === 'finished') {
-      recordResult(score)
-    }
-  }, [])
+  if (!(saved && saved.dateKey === todayKey && saved.status === 'finished')) return
+  let cancelled = false
+
+  async function saveAndLoadStats() {
+    await saveAttempt(todayKey, score, questions, answers)
+    const attempts = await fetchMyAttempts()
+    if (!cancelled) setStreak(computeStats(attempts).streak)
+  }
+
+  saveAndLoadStats()
+  return () => {
+    cancelled = true
+  }
+}, [])
 
   if (!saved || saved.status !== 'finished') return null
 
@@ -99,6 +112,9 @@ export default function Results() {
     <div className={styles.shell}>
       {/* Header */}
       <div className={styles.header}>
+        <div className={styles.backSlot}>
+        <BackButton />
+      </div>
         <div className={styles.toggleSlot}>
           <HeaderButtons />
         </div>
@@ -113,9 +129,12 @@ export default function Results() {
           <span className={styles.nextQuizLabel}>Next quiz in</span>
           <span className={styles.nextQuizTime}>{timeLeft}</span>
         </div>
+        <div className={styles.actions}>
         <button className={styles.shareBtn} onClick={handleShare}>
-          Share Result ↗
+          Share Result
         </button>
+        <JoinLeaderboard />
+      </div>
       </div>
 
       {/* Stats row */}
