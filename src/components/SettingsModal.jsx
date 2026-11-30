@@ -2,12 +2,24 @@ import { useState } from 'react'
 import Modal from './Modal'
 import AccountModal from './AccountModal'
 import { useTheme } from '@/hooks/useTheme'
+import {
+  isHolidaySeason,
+  isHolidayThemeEnabled,
+  setHolidayTheme,
+} from '@/utils/season'
 import styles from './Modal.module.css'
 
 export default function SettingsModal({ onClose }) {
   const { theme, toggle } = useTheme()
   const isDark = theme === 'dark'
   const [showAccount, setShowAccount] = useState(false)
+  const [holidayOn, setHolidayOn] = useState(isHolidayThemeEnabled())
+
+  function toggleHoliday() {
+    const next = !holidayOn
+    setHolidayOn(next)
+    setHolidayTheme(next)
+  }
 
   if (showAccount) {
     return <AccountModal onClose={() => setShowAccount(false)} />
@@ -30,6 +42,24 @@ export default function SettingsModal({ onClose }) {
           <span className={styles.knob} />
         </button>
       </div>
+
+      {isHolidaySeason() && (
+        <div className={styles.row}>
+          <div>
+            <div className={styles.rowTitle}>Holiday theme</div>
+            <div className={styles.rowSub}>Festive colors, lights and snow</div>
+          </div>
+          <button
+            className={`${styles.switch} ${holidayOn ? styles.switchOn : ''}`}
+            role="switch"
+            aria-checked={holidayOn}
+            aria-label="Holiday theme"
+            onClick={toggleHoliday}
+          >
+            <span className={styles.knob} />
+          </button>
+        </div>
+      )}
 
       <div className={styles.row}>
         <div>

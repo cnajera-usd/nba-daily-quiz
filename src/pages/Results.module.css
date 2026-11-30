@@ -357,3 +357,75 @@
   overflow: visible;      /* it was hidden, which would clip the bulbs in half */
   margin-top: 32px;       /* extra room for the scalloped edge above */
 }
+
+/* ---------- Tiles pop in one by one ---------- */
+.tile {
+  animation: tilePop 0.35s ease-out backwards;   /* delay is set per tile in the JSX */
+}
+
+@keyframes tilePop {
+  from { opacity: 0; transform: scale(0.6); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile { animation: none; }
+}
+
+/* ---------- Holiday: breakdown tiles become bulbs on a wire ---------- */
+:global(:root[data-season="holiday"]) .tiles {
+  padding-top: 12px;
+  row-gap: 22px;          /* room for the wire above the second row */
+}
+
+:global(:root[data-season="holiday"]) .tile {
+  position: relative;
+  border-radius: 50%;
+  border-color: transparent;
+  --wire: var(--ink);
+}
+
+/* socket and wire */
+:global(:root[data-season="holiday"]) .tile::before {
+  content: '';
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  width: 36%;
+  height: 8px;
+  transform: translateX(-50%);
+  background: var(--wire);
+  border-radius: 2px 2px 0 0;
+}
+
+:global(:root[data-season="holiday"]) .tile::after {
+  content: '';
+  position: absolute;
+  top: -9px;
+  left: -4px;
+  width: calc(100% + 8px);
+  height: 2px;
+  background: var(--wire);
+}
+
+/* correct = lit green bulb */
+:global(:root[data-season="holiday"]) .tileCorrect {
+  background:
+    radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.6), transparent 45%),
+    #3ddc84;
+  color: #0b2a1a;
+  box-shadow: 0 0 16px rgba(61, 220, 132, 0.7);
+}
+
+/* missed = dark, unlit bulb with a red ✗ */
+:global(:root[data-season="holiday"]) .tileWrong {
+  background:
+    radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.18), transparent 45%),
+    color-mix(in srgb, var(--text-3) 35%, var(--surface));
+  color: var(--text-2);
+  box-shadow: none;
+}
+
+:global(:root[data-season="holiday"]) .tileWrong .tileMark {
+  color: var(--red);
+}

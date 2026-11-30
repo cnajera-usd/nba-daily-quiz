@@ -56,20 +56,62 @@
   font-size: 14px;
 }
 
+/* ---------- Collapsible question rows ---------- */
 .card {
+  position: relative;
   background: var(--surface);
   border: var(--bw) solid var(--ink);
   border-radius: 12px;
-  padding: 14px;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
+  overflow: hidden;
+  scroll-margin-top: 16px;
 }
 
-.cardTop {
+.cardRight { border-left: 4px solid var(--green); }
+.cardWrong { border-left: 4px solid var(--red); }
+
+.rowBtn {
+  width: 100%;
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  margin-bottom: 8px;
-  scroll-margin-top: 16px;
+  gap: 12px;
+  padding: 12px 14px;
+  background: transparent;
+  border: none;
+  text-align: left;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.rowBtn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.rowNum {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-2);
+  background: var(--surface-2);
+}
+
+.cardRight .rowNum { background: var(--green-dim); color: var(--green-text); }
+.cardWrong .rowNum { background: var(--red-dim); color: var(--red-text); }
+
+.rowMain {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .category {
@@ -80,27 +122,68 @@
   font-weight: 600;
 }
 
-.right {
-  color: var(--green);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.wrong {
-  color: var(--red);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.question {
+.questionPreview,
+.questionFull {
   font-family: var(--font-display);
-  font-size: 19px;
   font-weight: 700;
-  line-height: 1.2;
   color: var(--text);
-  margin: 0 0 12px;
 }
 
+.questionPreview {
+  font-size: 15px;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.questionFull {
+  font-size: 19px;
+  line-height: 1.2;
+}
+
+.right,
+.wrong {
+  flex: 0 0 auto;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.right { color: var(--green); }
+.wrong { color: var(--red); }
+
+.chevron {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  margin: 0 2px 3px 0;
+  border-right: 2px solid var(--text-3);
+  border-bottom: 2px solid var(--text-3);
+  transform: rotate(45deg);
+  transition: transform 0.2s;
+}
+
+.cardOpen .chevron {
+  transform: rotate(-135deg);
+  margin-bottom: -3px;
+}
+
+.body {
+  padding: 0 14px 14px;
+  animation: reveal 0.18s ease-out;
+}
+
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .body { animation: none; }
+  .chevron { transition: none; }
+}
+
+/* ---------- Options ---------- */
 .options {
   list-style: none;
   padding: 0;
@@ -135,9 +218,7 @@
   color: var(--red-text);
 }
 
-.optionText {
-  flex: 1;
-}
+.optionText { flex: 1; }
 
 .detail {
   color: var(--text-3);
@@ -156,3 +237,31 @@
   .wrap { margin: 32px 56px 0; }
 }
 
+/* ---------- Holiday: candy-cane stripe on each row ---------- */
+:global(:root[data-season="holiday"]) .cardRight,
+:global(:root[data-season="holiday"]) .cardWrong {
+  border-left: var(--bw) solid var(--ink);
+}
+
+:global(:root[data-season="holiday"]) .cardRight::before,
+:global(:root[data-season="holiday"]) .cardWrong::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  pointer-events: none;
+}
+
+:global(:root[data-season="holiday"]) .cardWrong::before {
+  background: repeating-linear-gradient(45deg, #d4202f 0 6px, #ffffff 6px 12px);
+}
+
+:global(:root[data-season="holiday"]) .cardRight::before {
+  background: repeating-linear-gradient(45deg, #17753f 0 6px, #ffffff 6px 12px);
+}
+
+:global(:root[data-season="holiday"]) .rowBtn {
+  padding-left: 18px;
+}

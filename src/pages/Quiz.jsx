@@ -1,14 +1,17 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQuiz } from '@/hooks/useQuiz'
 import HelpModal from '../components/HelpModal'
 import styles from './Quiz.module.css'
+import SnowBurst from '../components/SnowBurst'
 
 const LETTERS = ['A', 'B', 'C', 'D']
 
 export default function Quiz() {
   const navigate = useNavigate()
   const [helpOpen, setHelpOpen] = useState(false)
+  const transitioning = useRef(false)
+  const [burstKey, setBurstKey] = useState(0)
   const {
     currentQuestion,
     currentIndex,
@@ -73,6 +76,22 @@ export default function Quiz() {
     if (i === currentAnswer?.selected) return styles.wrong
     return styles.dimmed
   }
+  function handleNext() {
+  if (transitioning.current) return   // ignore taps while the snow is falling
+
+  const isHoliday = document.documentElement.dataset.season === 'holiday'
+
+  if (currentIndex < 9 && isHoliday) {
+    transitioning.current = true
+    setBurstKey(k => k + 1)
+    setTimeout(() => {
+      nextQuestion()
+      transitioning.current = false
+    }, 400)
+  } else {
+    nextQuestion()
+  }
+}
 
   return (
     <div className={styles.shell}>
@@ -153,12 +172,13 @@ export default function Quiz() {
       )}
         <button
           className={`${styles.nextBtn} ${hasAnswered ? styles.nextActive : ''}`}
-          onClick={nextQuestion}
+          onClick={handleNext}
           disabled={!hasAnswered}
         >
           {currentIndex === 9 ? 'See Results →' : 'Next Question →'}
         </button>
       </div>
+      <SnowBurst burstKey={burstKey} />
       {helpOpen && <HelpModal onClose={() => setHelpOpen(false)} />}
     </div>
   )
