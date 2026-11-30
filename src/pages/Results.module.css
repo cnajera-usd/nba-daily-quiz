@@ -282,3 +282,78 @@
   top: 16px;
   left: 16px;
 }
+
+
+@media (max-width: 480px) {
+  .actions {
+    flex-direction: column;
+  }
+
+  .actions .shareBtn {
+    flex: none;
+    width: 100%;
+  }
+
+  .actions > * {
+    min-width: 0;
+  }
+}
+
+/* ---------- Holiday: green header band ---------- */
+:global(:root[data-season="holiday"]) .header {
+  --band: #14452f;
+  background-color: var(--band);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1.5px, transparent 2px);
+  background-size: 24px 24px;          /* faint snow dots */
+  border-bottom: none;
+}
+
+/* scalloped bottom edge */
+:global(:root[data-season="holiday"]) .header::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -10px;
+  height: 10px;
+  background: radial-gradient(circle at 10px 0, var(--band) 10px, transparent 10.5px) 0 0 / 20px 10px repeat-x;
+  pointer-events: none;
+}
+
+/* text and accents that need to read on green */
+:global(:root[data-season="holiday"]) .tag {
+  background: #ffffff;
+  color: #b3202c;
+}
+
+:global(:root[data-season="holiday"]) .score { color: #ffffff; }
+
+:global(:root[data-season="holiday"]) .scoreDenom {
+  color: #ffc94d;
+  text-shadow: 0 0 28px rgba(255, 201, 77, 0.35);
+}
+
+:global(:root[data-season="holiday"]) .grade { color: #ffffff; }
+:global(:root[data-season="holiday"]) .gradeSub { color: rgba(255, 255, 255, 0.8); }
+
+:global(:root[data-season="holiday"]) .nextQuiz {
+  background: rgba(0, 0, 0, 0.25);
+  border-color: rgba(255, 255, 255, 0.25);
+}
+:global(:root[data-season="holiday"]) .nextQuizLabel { color: rgba(255, 255, 255, 0.8); }
+:global(:root[data-season="holiday"]) .nextQuizTime { color: #ffc94d; }
+:global(:root[data-season="holiday"]) .nextQuizDot { background: #ffc94d; }
+
+/* the outlined Join/Leaderboard button: white instead of red on green */
+:global(:root[data-season="holiday"]) .actions > :not(.shareBtn) {
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.75);
+  background: transparent;
+}
+
+/* ---------- Holiday: lights on the stats row ---------- */
+:global(:root[data-season="holiday"]) .statsRow {
+  position: relative;
+  overflow: visible;      /* it was hidden, which would clip the bulbs in half */
+  margin-top: 32px;       /* extra room for the scalloped edge above */
+}

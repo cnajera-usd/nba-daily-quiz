@@ -9,6 +9,7 @@ import HeaderButtons from '../components/HeaderButtons'
 import ReviewList from '@/components/ReviewList'
 import styles from './Results.module.css'
 import JoinLeaderboard from '@/components/JoinLeaderboard'
+import LightsFrame from '../components/LightsFrame'
 
 function getSavedState() {
   try { return JSON.parse(localStorage.getItem('nba-quiz-state')) } catch { return null }
@@ -139,6 +140,7 @@ export default function Results() {
 
       {/* Stats row */}
       <div className={styles.statsRow}>
+        <LightsFrame radius={11} />
         <div className={styles.stat}>
           <div className={styles.statVal} style={{ color: 'var(--green)' }}>{score}</div>
           <div className={styles.statLabel}>Correct</div>

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { fetchLeaderboard } from '@/lib/leaderboard'
 import { getMyProfile } from '@/lib/profiles'
+import LightsFrame from '../components/LightsFrame'
 import HeaderButtons from '../components/HeaderButtons'
 import styles from './Leaderboard.module.css'
 
@@ -109,6 +110,7 @@ export default function Leaderboard() {
 
   return (
     <div className={styles.shell}>
+      <div className={styles.band}>
       <div className={styles.topBar}>
         <button
             type="button"
@@ -126,6 +128,7 @@ export default function Leaderboard() {
       <div className={styles.header}>
         <div className={styles.tag}>Leaderboard</div>
         <h1 className={styles.title}>Top Players</h1>
+      </div>
       </div>
 
       {!loading && myUsername && !me && (
@@ -159,6 +162,7 @@ export default function Leaderboard() {
           </p>
 
           <div className={styles.leader}>
+            <LightsFrame radius={14} />
             <div className={styles.leaderLabel}>🏆 {active.leaderLabel}</div>
             <div className={styles.leaderName}>{sorted[0].username}</div>
             <div className={styles.leaderValue}>{active.format(sorted[0][active.key])}</div>
