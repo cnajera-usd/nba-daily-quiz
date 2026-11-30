@@ -7,7 +7,7 @@ import styles from './Leaderboard.module.css'
 
 const USE_MOCK = false
 
-const MIN_GAMES = 5
+const MIN_GAMES = 1
 const TOP_N = 100
 const PIN_AFTER = 10
 
@@ -130,14 +130,14 @@ export default function Leaderboard() {
 
       {!loading && myUsername && !me && (
         <p className={styles.notice}>
-          Play {MIN_GAMES} quizzes to appear on the leaderboard.
+          Play {MIN_GAMES} {MIN_GAMES === 1 ? 'quiz' : 'quizzes'} to appear on the leaderboard.
         </p>
       )}
 
       {loading ? (
         <p className={styles.message}>Loading…</p>
       ) : sorted.length === 0 ? (
-        <p className={styles.message}>No one has played {MIN_GAMES} quizzes yet.</p>
+        <p className={styles.message}>No one has played {MIN_GAMES} {MIN_GAMES === 1 ? 'quiz' : 'quizzes'} yet.</p>
       ) : (
         <>
           <div className={styles.segmented} role="group" aria-label="Rank leaderboard by">
@@ -154,7 +154,9 @@ export default function Leaderboard() {
             ))}
           </div>
 
-          <p className={styles.caption}>{active.caption} · minimum {MIN_GAMES} games</p>
+          <p className={styles.caption}>
+            {active.caption} · minimum {MIN_GAMES} {MIN_GAMES === 1 ? 'game' : 'games'}
+          </p>
 
           <div className={styles.leader}>
             <div className={styles.leaderLabel}>🏆 {active.leaderLabel}</div>
