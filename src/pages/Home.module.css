@@ -83,6 +83,7 @@
   line-height: 0.9;
   color: var(--text);
   white-space: nowrap;
+  position: relative;
 }
 
 .ball {
@@ -349,3 +350,21 @@
   opacity: 0.6;
   cursor: default;
 }
+
+
+/* Holiday: snow caps on the Play and Leaderboard buttons.
+   .leaderboardBtn composes .playBtn, so one rule covers both. */
+:global(:root[data-season="holiday"]) .playBtn::before {
+  content: '';
+  position: absolute;
+  top: -7px;
+  left: 14px;
+  right: 14px;
+  height: 18px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 18' preserveAspectRatio='none'%3E%3Cpath fill='white' d='M0 8 Q0 1 8 1 H292 Q300 1 300 8 V10 Q292 9 286 12 Q282 16 276 12 Q270 9 258 10 Q248 11 244 14 Q240 17 234 13 Q228 9 214 10 Q196 11 186 10 Q176 9 170 14 Q166 17 160 13 Q154 10 140 10 Q124 10 116 11 Q110 12 106 16 Q102 18 98 14 Q94 10 82 10 Q66 10 58 12 Q52 14 48 12 Q42 9 30 10 Q16 11 8 10 Q0 10 0 8 Z'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+  filter: drop-shadow(0 1px 1px rgba(16, 38, 27, 0.25));
+  pointer-events: none;   /* never blocks taps */
+}
+
+
+

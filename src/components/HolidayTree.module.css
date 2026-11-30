@@ -1,0 +1,59 @@
+.tree {
+  /* dark-mode colors */
+  --tree-1: #1f8a4c;
+  --tree-2: #26a05a;
+  --tree-3: #2fb868;
+  --orn-red: #ff3b4e;
+  --orn-gold: #ffc94d;
+
+  display: none;                 /* off unless the holiday theme is on */
+  position: absolute;
+  top: 78px;                     /* just under the header buttons */
+  right: 20px;
+  width: 92px;
+  z-index: 1;                    /* below the header buttons (z-index 2) */
+  pointer-events: none;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
+}
+
+:global(:root[data-season="holiday"]) .tree {
+  display: block;
+}
+
+:global(:root[data-theme="light"]) .tree {
+  --tree-1: #1b6f3f;
+  --tree-2: #218a4d;
+  --tree-3: #28a05c;
+  --orn-red: #d4202f;
+  --orn-gold: #e8a000;
+}
+
+.tier1 { fill: var(--tree-1); stroke: var(--tree-1); }
+.tier2 { fill: var(--tree-2); stroke: var(--tree-2); }
+.tier3 { fill: var(--tree-3); stroke: var(--tree-3); }
+.tier1, .tier2, .tier3 { stroke-width: 4; stroke-linejoin: round; }
+
+.trunk { fill: #7a4a24; }
+.red   { fill: var(--orn-red); }
+.gold  { fill: var(--orn-gold); }
+
+.star {
+  fill: var(--orn-gold);
+  stroke: var(--orn-gold);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  animation: starGlow 2.6s ease-in-out infinite;
+}
+
+@keyframes starGlow {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.6; }
+}
+
+@media (min-width: 900px) {
+  .tree { top: 104px; right: 40px; width: 120px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .star { animation: none; }
+}

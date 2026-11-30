@@ -57,6 +57,51 @@
   --shadow-color: rgba(232, 89, 12, 0.18);
 }
 
+/* ---------- HOLIDAY: PINE NIGHT (dark) ---------- */
+:root[data-season="holiday"]:not([data-theme="light"]) {
+  --bg-page: #020a07;
+  --bg: #06140f;          /* deep pine */
+  --surface: #0c1f17;
+  --surface-2: #132a20;
+  --ink: #2f5a45;
+  --edge: #234536;
+  --line: #183326;
+  --text: #f6f3ec;        /* warm white */
+  --text-2: #b9c9bf;
+  --text-3: #92a89b;
+  --accent: #ee3f4d;      /* Christmas red */
+  --accent-hover: #ff5f6d;
+  --accent-ink: #ffffff;
+  --accent-dim: #2a1013;
+  --green: #6ee7a0;       /* lighter mint so "correct" stands out on pine */
+  --green-dim: #0f3a26;
+  --green-text: #a7f3c8;
+  --glow: rgba(238, 63, 77, 0.30);
+  --hero-glow: rgba(46, 160, 90, 0.14);   /* green wash at the top */
+  --shadow-color: rgba(238, 63, 77, 0.30);
+}
+
+/* ---------- HOLIDAY: SNOW DAY (light) ---------- */
+:root[data-season="holiday"][data-theme="light"] {
+  --bg-page: #cfdbe3;;
+  --bg: #e6eef3;          /* warm white */
+  --surface: #ffffff;
+  --surface-2: #edf3f6;
+  --ink: #1f4d36;         /* deep green borders */
+  --edge: #b4c8d2;
+  --line: #cfdde4;
+  --text: #10261b;
+  --text-2: #35503f;
+  --text-3: #55705f;
+  --accent: #c1121f;      /* Christmas red */
+  --accent-hover: #9d0d18;
+  --accent-ink: #ffffff;
+  --accent-dim: #fde8ea;
+  --glow: rgba(193, 18, 31, 0.15);
+  --hero-glow: rgba(27, 110, 70, 0.08);
+  --shadow-color: rgba(193, 18, 31, 0.15);
+}
+
 /* ---------- SHARED TOKENS ---------- */
 :root {
   --font-display: 'Chakra Petch', sans-serif;

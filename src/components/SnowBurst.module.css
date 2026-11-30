@@ -1,0 +1,35 @@
+.burst {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;        /* flakes stay inside the quiz card on desktop */
+  pointer-events: none;    /* never blocks taps */
+  z-index: 5;
+}
+
+.flake {
+  position: absolute;
+  top: -12px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 0 45%, rgba(255, 255, 255, 0) 72%);
+  opacity: 0;
+  animation-name: fall;
+  animation-timing-function: ease-in;
+  animation-fill-mode: both;
+}
+
+/* light theme: soft icy-blue edge so they show on the pale background */
+:global(:root[data-theme="light"]) .flake {
+  background: radial-gradient(circle, #ffffff 0 38%, #a9cfe8 62%, rgba(150, 195, 225, 0) 80%);
+}
+
+@keyframes fall {
+  0%   { opacity: 0; transform: translate(0, 0); }
+  12%  { opacity: var(--peak); }
+  70%  { opacity: var(--peak); }
+  100% { opacity: 0; transform: translate(var(--drift), 105vh); }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .burst { display: none; }
+}

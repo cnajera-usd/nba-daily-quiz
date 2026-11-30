@@ -3,6 +3,10 @@
   margin: 0 auto;
   padding: 16px;
   min-height: 100vh;
+  background:
+    radial-gradient(120% 40% at 50% 0%, var(--hero-glow), transparent 65%),
+    var(--bg);
+  color: var(--text);
 }
 
 
@@ -202,3 +206,83 @@
 .youList {
   margin-bottom: 18px;
 }
+
+
+
+
+/* ---------- Holiday: green header band ---------- */
+:global(:root[data-season="holiday"]) .band {
+  --band: #14452f;
+  position: relative;
+  margin: -16px -16px 26px;           /* pull out to the screen edges (cancels .shell padding) */
+  padding: 16px 16px 4px;
+  background-color: var(--band);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1.5px, transparent 2px);
+  background-size: 24px 24px;          /* faint snow dots */
+}
+
+/* scalloped bottom edge */
+:global(:root[data-season="holiday"]) .band::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -10px;
+  height: 10px;
+  background: radial-gradient(circle at 10px 0, var(--band) 10px, transparent 10.5px) 0 0 / 20px 10px repeat-x;
+  pointer-events: none;
+}
+
+:global(:root[data-season="holiday"]) .band .header {
+  margin: 8px 0 0;
+}
+
+:global(:root[data-season="holiday"]) .band .tag {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+:global(:root[data-season="holiday"]) .band .title {
+  color: #ffffff;
+}
+
+/* the back button needs to read on green */
+:global(:root[data-season="holiday"]) .band .backBtn {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.4);
+  color: #ffffff;
+  box-shadow: none;
+}
+
+
+
+
+/* ---------- Holiday: leader card, rows, tabs ---------- */
+:global(:root[data-season="holiday"]) .leader {
+  position: relative;               /* anchors the light string */
+  background: var(--surface);       /* solid card instead of the muddy tint */
+}
+
+:global(:root[data-season="holiday"]) .row {
+  background: var(--surface);
+  border-color: var(--edge);
+}
+
+:global(:root[data-season="holiday"]) .rowTop {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--edge));
+}
+
+/* your own row: green highlight so it stands out against the red theme */
+:global(:root[data-season="holiday"]) .rowMe {
+  background: color-mix(in srgb, var(--green) 14%, var(--surface));
+  border-color: var(--green);
+}
+
+:global(:root[data-season="holiday"]) .segmented {
+  background: var(--surface);
+}
+
+:global(:root[data-season="holiday"]) .segmentActive {
+  background: #17753f;
+  color: #ffffff;
+}
+

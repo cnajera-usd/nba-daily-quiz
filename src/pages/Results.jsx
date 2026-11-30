@@ -4,11 +4,13 @@ import { getTodayPacific } from '../utils/pacificDate'
 import { saveAttempt, fetchMyAttempts } from '../lib/attempts'
 import { computeStats } from '../lib/stats'
 import { getQuizNumber } from '@/utils/dailySeed'
+import { useCountUp } from '@/hooks/useCountUp'
 import BackButton from '../components/BackButton'
 import HeaderButtons from '../components/HeaderButtons'
 import ReviewList from '@/components/ReviewList'
 import styles from './Results.module.css'
 import JoinLeaderboard from '@/components/JoinLeaderboard'
+import LightsFrame from '../components/LightsFrame'
 
 function getSavedState() {
   try { return JSON.parse(localStorage.getItem('nba-quiz-state')) } catch { return null }
@@ -32,11 +34,6 @@ function getGrade(score) {
   return GRADES[score] ?? GRADES[0]
 }
 
-function jumpToQuestion(i) {
-  const el = document.getElementById(`review-q-${i + 1}`)
-  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
-}
-
 function buildShareText(answers, score, quizNum) {
   const grid = answers.map(a => a.correct ? '🟠' : '⬛').join('')
   return `Starting 10 #${quizNum}\n${score}/10\n\n${grid}\n\nhttps://startingten.app`
@@ -56,7 +53,7 @@ function getNextQuizCountdown() {
 
 export default function Results() {
   const navigate = useNavigate()
- const [streak, setStreak] = useState(0)
+  const [streak, setStreak] = useState(0)
   const [timeLeft, setTimeLeft] = useState(getNextQuizCountdown)
 
   useEffect(() => {
@@ -78,25 +75,57 @@ export default function Results() {
   const questions = saved?.questions ?? []
   const score = answers.filter(a => a.correct).length
 
+  // Review list state lives here so the breakdown tiles can open a question
+  const [filter, setFilter] = useState('all') // 'all' | 'missed'
+  const [openSet, setOpenSet] = useState(
+    () => new Set(answers.map((a, i) => (a.correct ? null : i + 1)).filter(Boolean))
+  )
+  const [jumpTo, setJumpTo] = useState(null)
+  const shownScore = useCountUp(score)
+
   useEffect(() => {
-  if (!(saved && saved.dateKey === todayKey && saved.status === 'finished')) return
-  let cancelled = false
+    if (!(saved && saved.dateKey === todayKey && saved.status === 'finished')) return
+    let cancelled = false
 
-  async function saveAndLoadStats() {
-    await saveAttempt(todayKey, score, questions, answers)
-    const attempts = await fetchMyAttempts()
-    if (!cancelled) setStreak(computeStats(attempts).streak)
-  }
+    async function saveAndLoadStats() {
+      await saveAttempt(todayKey, score, questions, answers)
+      const attempts = await fetchMyAttempts()
+      if (!cancelled) setStreak(computeStats(attempts).streak)
+    }
 
-  saveAndLoadStats()
-  return () => {
-    cancelled = true
-  }
-}, [])
+    saveAndLoadStats()
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  // After a tile tap, scroll once the row has been rendered open
+  useEffect(() => {
+    if (jumpTo == null) return
+    const el = document.getElementById(`review-q-${jumpTo}`)
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    setJumpTo(null)
+  }, [jumpTo])
 
   if (!saved || saved.status !== 'finished') return null
 
   const grade = getGrade(score)
+
+  function toggleOpen(number) {
+    setOpenSet(prev => {
+      const next = new Set(prev)
+      if (next.has(number)) next.delete(number)
+      else next.add(number)
+      return next
+    })
+  }
+
+  function jumpToQuestion(i) {
+    const number = i + 1
+    setFilter('all')
+    setOpenSet(prev => new Set(prev).add(number))
+    setJumpTo(number)
+  }
 
   function handleShare() {
     const quizNum = getQuizNumber()
@@ -113,14 +142,14 @@ export default function Results() {
       {/* Header */}
       <div className={styles.header}>
         <div className={styles.backSlot}>
-        <BackButton />
-      </div>
+          <BackButton />
+        </div>
         <div className={styles.toggleSlot}>
           <HeaderButtons />
         </div>
         <div className={styles.tag}>Quiz Complete</div>
         <div className={styles.score}>
-          {score}<span className={styles.scoreDenom}>/10</span>
+          {shownScore}<span className={styles.scoreDenom}>/10</span>
         </div>
         <div className={styles.grade}>{grade.label}</div>
         <div className={styles.gradeSub}>{grade.sub}</div>
@@ -130,15 +159,16 @@ export default function Results() {
           <span className={styles.nextQuizTime}>{timeLeft}</span>
         </div>
         <div className={styles.actions}>
-        <button className={styles.shareBtn} onClick={handleShare}>
-          Share Result
-        </button>
-        <JoinLeaderboard />
-      </div>
+          <button className={styles.shareBtn} onClick={handleShare}>
+            Share Result
+          </button>
+          <JoinLeaderboard />
+        </div>
       </div>
 
       {/* Stats row */}
       <div className={styles.statsRow}>
+        <LightsFrame radius={11} />
         <div className={styles.stat}>
           <div className={styles.statVal} style={{ color: 'var(--green)' }}>{score}</div>
           <div className={styles.statLabel}>Correct</div>
@@ -156,29 +186,37 @@ export default function Results() {
       </div>
 
       {/* Breakdown */}
-        <div className={styles.breakdown}>
-          <div className={styles.breakdownLabel}>Question breakdown</div>
-          <div className={styles.tiles}>
-            {answers.map((ans, i) => (
-              <button
-                key={i}
-                type="button"
-                className={`${styles.tile} ${ans.correct ? styles.tileCorrect : styles.tileWrong}`}
-                onClick={() => jumpToQuestion(i)}
-                aria-label={`Question ${i + 1}: ${ans.correct ? 'correct' : 'missed'}`}
-              >
-                <span className={styles.tileNum}>{i + 1}</span>
-                <span className={styles.tileMark} aria-hidden="true">
-                  {ans.correct ? '✓' : '✗'}
-                </span>
-              </button>
-            ))}
-          </div>
+      <div className={styles.breakdown}>
+        <div className={styles.breakdownLabel}>Question breakdown</div>
+        <div className={styles.tiles}>
+          {answers.map((ans, i) => (
+            <button
+              key={i}
+              type="button"
+              className={`${styles.tile} ${ans.correct ? styles.tileCorrect : styles.tileWrong}`}
+              style={{ animationDelay: `${i * 70}ms` }}
+              onClick={() => jumpToQuestion(i)}
+              aria-label={`Question ${i + 1}: ${ans.correct ? 'correct' : 'missed'}`}
+            >
+              <span className={styles.tileNum}>{i + 1}</span>
+              <span className={styles.tileMark} aria-hidden="true">
+                {ans.correct ? '✓' : '✗'}
+              </span>
+            </button>
+          ))}
         </div>
-      <ReviewList questions={questions} answers={answers}/>
+      </div>
+
+      <ReviewList
+        questions={questions}
+        answers={answers}
+        filter={filter}
+        onFilterChange={setFilter}
+        openSet={openSet}
+        onToggle={toggleOpen}
+      />
 
       {/* Actions */}
-
       <button className={styles.homeBtn} onClick={() => navigate('/')}>
         ← Back to Home
       </button>

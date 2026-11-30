@@ -1,0 +1,57 @@
+.lights {
+  /* dark-mode look (same as before) */
+  --bulb-red: #ff3b4e;
+  --bulb-green: #3ddc84;
+  --bulb-gold: #ffc94d;
+  --bulb-size: 7px;
+  --halo-size: 15px;
+  --halo-opacity: 0.2;
+  --rim-size: 10px;
+  --rim-opacity: 0;
+  --rim-color: #1f4d36;
+
+  display: none;               /* off unless the holiday theme is on */
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;        /* never blocks taps */
+  z-index: 2;
+}
+
+:global(:root[data-season="holiday"]) .lights {
+  display: block;
+}
+
+/* light mode: stronger colors, no glow, dark outline */
+:global(:root[data-theme="light"]) .lights {
+  --bulb-red: #d4202f;
+  --bulb-green: #14934a;
+  --bulb-gold: #e8a000;
+  --bulb-size: 8px;
+  --halo-opacity: 0;
+  --rim-size: 11px;
+  --rim-opacity: 1;
+}
+
+.bulb { stroke-width: var(--bulb-size); }
+.halo { stroke-width: var(--halo-size); opacity: var(--halo-opacity); }
+.rim  { stroke-width: var(--rim-size);  opacity: var(--rim-opacity); stroke: var(--rim-color); }
+
+.red   .bulb, .red   .halo { stroke: var(--bulb-red); }
+.green .bulb, .green .halo { stroke: var(--bulb-green); }
+.gold  .bulb, .gold  .halo { stroke: var(--bulb-gold); }
+
+.red   { animation: twinkle 2.4s ease-in-out infinite; }
+.green { animation: twinkle 3.1s ease-in-out infinite 0.6s; }
+.gold  { animation: twinkle 2.8s ease-in-out infinite 1.2s; }
+
+@keyframes twinkle {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.4; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .red, .green, .gold { animation: none; }
+}

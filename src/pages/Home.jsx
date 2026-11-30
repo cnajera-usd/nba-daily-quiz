@@ -6,7 +6,11 @@ import HeaderButtons from '../components/HeaderButtons'
 import ThemeToggle from '@/components/ThemeToggle'
 import BallIcon from '../components/BallIcon'
 import styles from './Home.module.css'
+import LightsFrame from '../components/LightsFrame'
 import { useSyncToday } from '@/hooks/useSyncToday'
+import HolidayTree from '../components/HolidayTree'
+
+
 
 function getSavedState() {
   try { return JSON.parse(localStorage.getItem('nba-quiz-state')) } catch { return null }
@@ -73,6 +77,7 @@ export default function Home() {
       <div className={styles.toggleSlot}>
         <HeaderButtons />
       </div>
+      <HolidayTree />
 
       <div className={styles.header}>
         <div className={styles.badge}>Daily Quiz &bull; #{quizNumber}</div>
@@ -85,7 +90,9 @@ export default function Home() {
         <p className={styles.subtitle}>10 questions &bull; New every day</p>
       </div>
 
+
       <div className={styles.streakBar}>
+        <LightsFrame />
         <div className={styles.streakIcon}>🔥</div>
         <div>
           <div className={styles.streakLabel}>Current streak</div>

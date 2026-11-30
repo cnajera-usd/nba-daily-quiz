@@ -1,5 +1,6 @@
 .shell {
   composes: shell from '../styles/shared.module.css';
+  position: relative;
 }
 
 .loading {
@@ -350,4 +351,18 @@
 .helpBtn:hover {
   color: var(--accent);
   border-color: var(--accent);
+}
+
+/* ---------- Holiday: candy-cane progress bar ---------- */
+:global(:root[data-season="holiday"]) .progressTrack,
+:global(:root[data-season="holiday"]) .progressFill {
+  height: 8px;            /* a little taller so the stripes read */
+}
+
+:global(:root[data-season="holiday"]) .progressFill {
+  background: repeating-linear-gradient(
+    -45deg,
+    #d4202f 0 8px,
+    #ffffff 8px 16px
+  );
 }
