@@ -31,6 +31,6 @@ from attempts
 join profiles on attempts.user_id = profiles.profile_id  
 join best on best.user_id = attempts.user_id
 group by profiles.username, best.best_streak        
-having count(*) >= 1           
+having count(*) >= 5           
 order by average_score desc, games_played desc;  
 $$;
